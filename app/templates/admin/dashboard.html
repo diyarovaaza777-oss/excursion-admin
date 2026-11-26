@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title">
+    <h1>Панель администратора</h1>
+</div>
+
+<div class="admin-layout">
+    {% include "admin/_sidebar.html" %}
+    <div class="admin-content">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="number">{{ stats.clients }}</div>
+                <div class="label">Клиентов</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ stats.guides }}</div>
+                <div class="label">Экскурсоводов</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ stats.excursions }}</div>
+                <div class="label">Экскурсий</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ stats.bookings }}</div>
+                <div class="label">Бронирований</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ stats.pending_bookings }}</div>
+                <div class="label">Ожидают</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ stats.users }}</div>
+                <div class="label">Пользователей</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Последние бронирования</h3>
+                <a href="{{ url_for('admin.bookings_list') }}" class="btn btn-sm btn-outline">Все</a>
+            </div>
+            <div class="card-body">
+                {% if recent_bookings %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Клиент</th>
+                                <th>Экскурсия</th>
+                                <th>Дата</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in recent_bookings %}
+                            <tr>
+                                <td>{{ b.id }}</td>
+                                <td>{{ b.client.full_name }}</td>
+                                <td>{{ b.excursion.title }}</td>
+                                <td>{{ b.booking_date.strftime('%d.%m.%Y') }}</td>
+                                <td>
+                                    {% if b.status == 'pending' %}<span class="badge badge-warning">Ожидает</span>
+                                    {% elif b.status == 'confirmed' %}<span class="badge badge-success">Подтверждено</span>
+                                    {% elif b.status == 'cancelled' %}<span class="badge badge-danger">Отменено</span>
+                                    {% else %}<span class="badge badge-info">Завершено</span>{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state"><p>Бронирований пока нет.</p></div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Последние действия</h3>
+                <a href="{{ url_for('admin.logs_list') }}" class="btn btn-sm btn-outline">Журнал</a>
+            </div>
+            <div class="card-body">
+                {% if recent_logs %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Время</th>
+                                <th>Пользователь</th>
+                                <th>Действие</th>
+                                <th>Детали</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_logs %}
+                            <tr>
+                                <td>{{ log.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                                <td>{{ log.user.username if log.user else '—' }}</td>
+                                <td>{{ log.action }}</td>
+                                <td>{{ log.details or '—' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state"><p>Записей пока нет.</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

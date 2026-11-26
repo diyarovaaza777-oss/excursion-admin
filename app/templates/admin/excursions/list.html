@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title">
+    <h1>Экскурсии</h1>
+    <a href="{{ url_for('admin.excursion_add') }}" class="btn btn-primary">+ Добавить экскурсию</a>
+</div>
+
+<div class="admin-layout">
+    {% include "admin/_sidebar.html" %}
+    <div class="admin-content">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="search-bar">
+                    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Поиск по названию или месту...">
+                    <button type="submit" class="btn btn-primary">Найти</button>
+                    {% if q %}<a href="{{ url_for('admin.excursions_list') }}" class="btn btn-outline">Сбросить</a>{% endif %}
+                </form>
+
+                {% if excursions %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Название</th>
+                                <th>Место</th>
+                                <th>Длит.</th>
+                                <th>Цена</th>
+                                <th>Экскурсовод</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for e in excursions %}
+                            <tr>
+                                <td>{{ e.id }}</td>
+                                <td>{{ e.title }}</td>
+                                <td>{{ e.location }}</td>
+                                <td>{{ e.duration_hours }} ч.</td>
+                                <td>{{ '%.0f'|format(e.price|float) }} ₽</td>
+                                <td>{{ e.guide.full_name if e.guide else '—' }}</td>
+                                <td>
+                                    {% if e.is_active %}<span class="badge badge-success">Активна</span>
+                                    {% else %}<span class="badge badge-secondary">Неактивна</span>{% endif %}
+                                </td>
+                                <td class="actions">
+                                    <a href="{{ url_for('admin.excursion_edit', id=e.id) }}" class="btn btn-sm btn-outline">Изменить</a>
+                                    <form method="POST" action="{{ url_for('admin.excursion_delete', id=e.id) }}" style="display:inline;" data-confirm="Удалить экскурсию «{{ e.title }}»?">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if pagination.pages > 1 %}
+                <ul class="pagination">
+                    <li class="{% if not pagination.has_prev %}disabled{% endif %}">
+                        {% if pagination.has_prev %}<a href="{{ url_for('admin.excursions_list', page=pagination.prev_num, q=q) }}">&laquo;</a>
+                        {% else %}<span>&laquo;</span>{% endif %}
+                    </li>
+                    {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if p %}
+                        <li class="{% if p == pagination.page %}active{% endif %}">
+                            {% if p == pagination.page %}<span>{{ p }}</span>
+                            {% else %}<a href="{{ url_for('admin.excursions_list', page=p, q=q) }}">{{ p }}</a>{% endif %}
+                        </li>
+                        {% else %}<li><span>…</span></li>{% endif %}
+                    {% endfor %}
+                    <li class="{% if not pagination.has_next %}disabled{% endif %}">
+                        {% if pagination.has_next %}<a href="{{ url_for('admin.excursions_list', page=pagination.next_num, q=q) }}">&raquo;</a>
+                        {% else %}<span>&raquo;</span>{% endif %}
+                    </li>
+                </ul>
+                {% endif %}
+                {% else %}
+                <div class="empty-state">
+                    <p>Экскурсии не найдены.</p>
+                    <a href="{{ url_for('admin.excursion_add') }}" class="btn btn-primary">Добавить первую</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

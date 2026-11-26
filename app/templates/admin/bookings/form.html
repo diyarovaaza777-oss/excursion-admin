@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title">
+    <h1>{{ title }}</h1>
+    <a href="{{ url_for('admin.bookings_list') }}" class="btn btn-outline">← К списку</a>
+</div>
+
+<div class="admin-layout">
+    {% include "admin/_sidebar.html" %}
+    <div class="admin-content">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="form-group">
+                        {{ form.client_id.label }}
+                        {{ form.client_id(class="form-control" + (" is-invalid" if form.client_id.errors else "")) }}
+                        {% for e in form.client_id.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        {{ form.excursion_id.label }}
+                        {{ form.excursion_id(class="form-control" + (" is-invalid" if form.excursion_id.errors else "")) }}
+                        {% for e in form.excursion_id.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        {{ form.booking_date.label }}
+                        {{ form.booking_date(class="form-control" + (" is-invalid" if form.booking_date.errors else ""), type="date") }}
+                        {% for e in form.booking_date.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        {{ form.participants.label }}
+                        {{ form.participants(class="form-control" + (" is-invalid" if form.participants.errors else "")) }}
+                        {% for e in form.participants.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        {{ form.status.label }}
+                        {{ form.status(class="form-control") }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.notes.label }}
+                        {{ form.notes(class="form-control") }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{ form.submit.label.text }}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

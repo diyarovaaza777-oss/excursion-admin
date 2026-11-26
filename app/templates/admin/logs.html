@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title">
+    <h1>Журнал действий администратора</h1>
+</div>
+
+<div class="admin-layout">
+    {% include "admin/_sidebar.html" %}
+    <div class="admin-content">
+        <div class="card">
+            <div class="card-body">
+                {% if logs %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Время</th>
+                                <th>Пользователь</th>
+                                <th>Действие</th>
+                                <th>Тип</th>
+                                <th>Детали</th>
+                                <th>IP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>{{ log.id }}</td>
+                                <td>{{ log.created_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+                                <td>{{ log.user.username if log.user else '—' }}</td>
+                                <td>{{ log.action }}</td>
+                                <td>{{ log.entity_type or '—' }}</td>
+                                <td>{{ log.details or '—' }}</td>
+                                <td>{{ log.ip_address or '—' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if pagination.pages > 1 %}
+                <ul class="pagination">
+                    <li class="{% if not pagination.has_prev %}disabled{% endif %}">
+                        {% if pagination.has_prev %}<a href="{{ url_for('admin.logs_list', page=pagination.prev_num) }}">&laquo;</a>
+                        {% else %}<span>&laquo;</span>{% endif %}
+                    </li>
+                    {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if p %}
+                        <li class="{% if p == pagination.page %}active{% endif %}">
+                            {% if p == pagination.page %}<span>{{ p }}</span>
+                            {% else %}<a href="{{ url_for('admin.logs_list', page=p) }}">{{ p }}</a>{% endif %}
+                        </li>
+                        {% else %}<li><span>…</span></li>{% endif %}
+                    {% endfor %}
+                    <li class="{% if not pagination.has_next %}disabled{% endif %}">
+                        {% if pagination.has_next %}<a href="{{ url_for('admin.logs_list', page=pagination.next_num) }}">&raquo;</a>
+                        {% else %}<span>&raquo;</span>{% endif %}
+                    </li>
+                </ul>
+                {% endif %}
+                {% else %}
+                <div class="empty-state"><p>Записей в журнале пока нет.</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

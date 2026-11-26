@@ -1,0 +1,9 @@
+<aside class="admin-sidebar">
+    <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">📊 Панель</a>
+    <a href="{{ url_for('admin.clients_list') }}" class="{% if 'client' in request.endpoint %}active{% endif %}">👥 Клиенты</a>
+    <a href="{{ url_for('admin.guides_list') }}" class="{% if 'guide' in request.endpoint %}active{% endif %}">🎙 Экскурсоводы</a>
+    <a href="{{ url_for('admin.excursions_list') }}" class="{% if 'excursion' in request.endpoint %}active{% endif %}">🗺 Экскурсии</a>
+    <a href="{{ url_for('admin.bookings_list') }}" class="{% if 'booking' in request.endpoint %}active{% endif %}">📅 Бронирования</a>
+    <a href="{{ url_for('admin.users_list') }}" class="{% if 'users' in request.endpoint %}active{% endif %}">🔐 Пользователи</a>
+    <a href="{{ url_for('admin.logs_list') }}" class="{% if 'logs' in request.endpoint %}active{% endif %}">📋 Журнал</a>
+</aside>

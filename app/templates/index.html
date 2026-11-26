@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <h1>Excursion Admin</h1>
+    <p>
+        Современная система управления экскурсионным бюро.
+        Управляйте клиентами, экскурсиями, экскурсоводами и бронированиями
+        в одном удобном интерфейсе.
+    </p>
+    <div class="hero-buttons">
+        {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Регистрация</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Войти</a>
+        {% else %}
+            {% if current_user.is_admin() %}
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary">Перейти в админ-панель</a>
+            {% else %}
+                <a href="{{ url_for('user.dashboard') }}" class="btn btn-primary">Личный кабинет</a>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="number">{{ clients_count }}</div>
+        <div class="label">Клиентов</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ excursions_count }}</div>
+        <div class="label">Активных экскурсий</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ guides_count }}</div>
+        <div class="label">Экскурсоводов</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ bookings_count }}</div>
+        <div class="label">Бронирований</div>
+    </div>
+</section>
+
+<section>
+    <div class="page-title">
+        <h2 style="font-size:1.4rem; color:var(--primary-dark);">Популярные экскурсии</h2>
+    </div>
+
+    {% if recent_excursions %}
+    <div class="excursions-grid">
+        {% for e in recent_excursions %}
+        <div class="excursion-card">
+            <div class="card-body">
+                <h3>{{ e.title }}</h3>
+                <div class="meta">📍 {{ e.location }} · ⏱ {{ e.duration_hours }} ч.</div>
+                {% if e.description %}
+                <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.75rem;">
+                    {{ e.description[:120] }}{% if e.description|length > 120 %}…{% endif %}
+                </p>
+                {% endif %}
+                <div class="price">{{ '%.0f'|format(e.price|float) }} ₽</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body empty-state">
+            <p>Пока нет активных экскурсий. Администратор может добавить их в панели управления.</p>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<section style="margin-top:2.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2>О системе</h2>
+        </div>
+        <div class="card-body">
+            <p style="margin-bottom:1rem;">
+                <strong>Excursion Admin</strong> — учебный веб-проект по производственной практике ПМ.08
+                «Разработка дизайна веб-приложений». Система предназначена для автоматизации работы
+                экскурсионного бюро.
+            </p>
+            <p style="margin-bottom:1rem;">
+                <strong>Клиенты</strong> — хранение данных о посетителях, контактах и паспорте.
+            </p>
+            <p style="margin-bottom:1rem;">
+                <strong>Экскурсии</strong> — каталог маршрутов с ценой, длительностью, местом проведения и экскурсоводом.
+            </p>
+            <p>
+                <strong>Бронирования</strong> — оформление заявок, учёт участников и статусов (ожидает, подтверждено, отменено, завершено).
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

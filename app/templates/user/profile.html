@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title">
+    <h1>Мой профиль</h1>
+    <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline">← Кабинет</a>
+</div>
+
+<div class="card" style="max-width:520px;">
+    <div class="card-body">
+        <p><strong>Логин:</strong> {{ current_user.username }}</p>
+        <p style="margin-top:0.75rem;"><strong>ФИО:</strong> {{ current_user.full_name }}</p>
+        <p style="margin-top:0.75rem;"><strong>Email:</strong> {{ current_user.email }}</p>
+        <p style="margin-top:0.75rem;"><strong>Роль:</strong>
+            {% if current_user.is_admin() %}Администратор{% else %}Пользователь{% endif %}
+        </p>
+        <p style="margin-top:0.75rem;"><strong>Дата регистрации:</strong>
+            {{ current_user.created_at.strftime('%d.%m.%Y %H:%M') }}
+        </p>
+        {% if current_user.last_login %}
+        <p style="margin-top:0.75rem;"><strong>Последний вход:</strong>
+            {{ current_user.last_login.strftime('%d.%m.%Y %H:%M') }}
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
